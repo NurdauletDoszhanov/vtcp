@@ -13,7 +13,7 @@ jobs:
     name: Go Vet, Race Tests, Helm & Static Build
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
@@ -38,6 +38,6 @@ jobs:
     name: Docker Build (FROM scratch)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Build container image
         run: docker build --file Dockerfile --tag vtcp:ci .
