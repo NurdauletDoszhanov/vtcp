@@ -1,0 +1,19 @@
+{{- $full := include "vtcp.fullname" . -}}
+{{- $port := int (include "vtcp.port" .) -}}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $full }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "vtcp.labels" . | nindent 4 }}
+spec:
+  type: ClusterIP
+  ports:
+    - name: http
+      port: {{ $port }}
+      targetPort: http
+      protocol: TCP
+  selector:
+    app.kubernetes.io/name: vtcp
+    app.kubernetes.io/instance: {{ .Release.Name }}

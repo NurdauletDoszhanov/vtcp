@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vtcp.io/schemas/ooc/v1alpha1/diagnosis-envelope.json",
+  "title": "VTCP OOC Diagnosis Envelope",
+  "description": "Epistemically calibrated RCA envelope bounded by <2000 causal subgraph tokens.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "incident_id",
+    "timestamp",
+    "subgraph_tokens",
+    "causal_path",
+    "epistemic_status",
+    "summary",
+    "rejected_hypotheses",
+    "recommendations",
+    "evidence_refs"
+  ],
+  "properties": {
+    "incident_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "not": { "pattern": "[\\r\\n]" }
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "allOf": [
+        { "not": { "pattern": "[\\r\\n]" } },
+        { "not": { "pattern": "[Tt][0-9]{2}:[0-9]{2}:60" } },
+        { "not": { "pattern": "^0000-" } }
+      ]
+    },
+    "subgraph_tokens": {
+      "type": "integer",
+      "minimum": 0,
+      "exclusiveMaximum": 2000
+    },
+    "causal_path": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["node_id", "kind", "edge_type", "evidence_ref"],
+        "properties": {
+          "node_id": { "type": "string", "minLength": 1 },
+          "kind": { "type": "string", "minLength": 1 },
+          "edge_type": { "type": "string", "minLength": 1 },
+          "evidence_ref": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "epistemic_status": {
+      "type": "string",
+      "enum": ["Verified", "Inferred", "Inconclusive"]
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1
+    },
+    "rejected_hypotheses": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "recommendations": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "evidence_refs": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    }
+  },
+  "if": {
+    "properties": { "epistemic_status": { "const": "Verified" } },
+    "required": ["epistemic_status"]
+  },
+  "then": {
+    "properties": {
+      "causal_path": { "minItems": 1 },
+      "evidence_refs": { "minItems": 1 }
+    }
+  }
+}

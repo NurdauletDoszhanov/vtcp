@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "vtcp": {
+      "command": "vtcp",
+      "args": [
+        "serve",
+        "--stdio",
+        "--controller-url",
+        "http://vtcp.vtcp-system.svc:8080"
+      ]
+    }
+  }
+}

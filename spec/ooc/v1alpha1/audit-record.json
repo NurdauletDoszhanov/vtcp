@@ -1,0 +1,146 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vtcp.io/schemas/ooc/v1alpha1/audit-record.json",
+  "title": "VTCP OOC Audit Record",
+  "description": "Append-only SHA-256 hash-chained audit record for TNR gateway transactions.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "seq",
+    "timestamp",
+    "prev_hash",
+    "hash",
+    "tx_id",
+    "step_k",
+    "spiffe_id",
+    "actor_chain",
+    "audience",
+    "tool_name",
+    "reversibility_class",
+    "pre_mu",
+    "post_mu",
+    "approval_ref",
+    "outcome"
+  ],
+  "properties": {
+    "seq": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "allOf": [
+        { "not": { "pattern": "[\\r\\n]" } },
+        { "not": { "pattern": "[Tt][0-9]{2}:[0-9]{2}:60" } },
+        { "not": { "pattern": "^0000-" } }
+      ]
+    },
+    "prev_hash": {
+      "type": "string",
+      "minLength": 64,
+      "maxLength": 64,
+      "pattern": "^[0-9a-f]{64}$",
+      "not": { "pattern": "[\\r\\n]" }
+    },
+    "hash": {
+      "type": "string",
+      "minLength": 64,
+      "maxLength": 64,
+      "pattern": "^[0-9a-f]{64}$",
+      "not": { "pattern": "[\\r\\n]" }
+    },
+    "tx_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "step_k": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "spiffe_id": {
+      "type": "string",
+      "format": "uri",
+      "maxLength": 2048,
+      "allOf": [
+        { "pattern": "^spiffe://[a-z0-9._-]+(/[a-zA-Z0-9._-]+)+$" },
+        { "not": { "pattern": "/\\.\\.?(/|$)" } },
+        { "not": { "pattern": "[\\r\\n]" } }
+      ]
+    },
+    "actor_chain": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 1 }
+    },
+    "audience": {
+      "type": "string",
+      "format": "uri",
+      "minLength": 1,
+      "pattern": "^[A-Za-z][A-Za-z0-9+.-]*:[!-~]+$",
+      "not": {
+        "anyOf": [
+          { "pattern": "[\\r\\n]" },
+          { "pattern": "[\\s\"<>\\\\^`{|}]" }
+        ]
+      }
+    },
+    "tool_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "not": { "pattern": "[\\r\\n]" }
+    },
+    "reversibility_class": {
+      "type": "string",
+      "enum": ["readonly", "compensable", "irreversible", "unknown"]
+    },
+    "pre_mu": {
+      "type": "number",
+      "minimum": 0
+    },
+    "post_mu": {
+      "type": "number",
+      "minimum": 0
+    },
+    "approval_ref": {
+      "type": "string"
+    },
+    "outcome": {
+      "type": "string",
+      "enum": ["committed", "aborted", "denied", "escalated"]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": { "reversibility_class": { "const": "unknown" } },
+        "required": ["reversibility_class"]
+      },
+      "then": {
+        "properties": {
+          "outcome": { "enum": ["aborted", "denied", "escalated"] }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "reversibility_class": { "const": "irreversible" },
+          "outcome": { "const": "committed" }
+        },
+        "required": ["reversibility_class", "outcome"]
+      },
+      "then": {
+        "properties": {
+          "approval_ref": {
+            "minLength": 1,
+            "pattern": "[!-~]",
+            "not": { "pattern": "[\\r\\n]" }
+          }
+        }
+      }
+    }
+  ]
+}

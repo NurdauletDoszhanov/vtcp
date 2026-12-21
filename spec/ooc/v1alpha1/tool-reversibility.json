@@ -1,0 +1,130 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vtcp.io/schemas/ooc/v1alpha1/tool-reversibility.json",
+  "title": "VTCP OOC Tool Reversibility Declaration",
+  "description": "ChronoMCP-aligned reversibility and Zero-LLM static JSONPath compensation contract for MCP and Kubernetes tools.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "tool_name",
+    "version",
+    "reversibility_class",
+    "requires_approval",
+    "risk_tier"
+  ],
+  "properties": {
+    "tool_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._:/-]{0,127}$",
+      "not": { "pattern": "[\\r\\n]" }
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^v?(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(?:-[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?(?:\\+[0-9A-Za-z-]+(?:\\.[0-9A-Za-z-]+)*)?$",
+      "not": { "pattern": "[\\r\\n]" }
+    },
+    "reversibility_class": {
+      "type": "string",
+      "enum": ["readonly", "compensable", "irreversible", "unknown"]
+    },
+    "inverse_tool": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._:/-]{0,127}$",
+      "not": { "pattern": "[\\r\\n]" }
+    },
+    "param_mapping": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["target_path", "source_jsonpath"],
+        "properties": {
+          "target_path": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256,
+            "pattern": "^(?:\\$(?:\\.[a-zA-Z_][a-zA-Z0-9_]*|\\[(?:[0-9]+|'[^'\\\\]*(?:\\\\.[^'\\\\]*)*'|\"[^\"\\\\]*(?:\\\\.[^\"\\\\]*)*\")\\])+|[a-zA-Z_][a-zA-Z0-9_-]*(?:\\.[a-zA-Z_][a-zA-Z0-9_-]*|\\[[0-9]+\\])*)$",
+            "not": { "pattern": "[\\r\\n]" }
+          },
+          "source_jsonpath": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 256,
+            "pattern": "^\\$(?:\\.[a-zA-Z_][a-zA-Z0-9_]*|\\[(?:[0-9]+|-[0-9]+|'[^'\\\\]*(?:\\\\.[^'\\\\]*)*'|\"[^\"\\\\]*(?:\\\\.[^\"\\\\]*)*\")\\])+$",
+            "not": { "pattern": "[\\r\\n]" }
+          }
+        }
+      }
+    },
+    "checkpoint_fields": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 256
+      }
+    },
+    "requires_approval": {
+      "type": "boolean"
+    },
+    "risk_tier": {
+      "type": "string",
+      "enum": ["low", "medium", "high", "critical"]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": { "reversibility_class": { "const": "compensable" } },
+        "required": ["reversibility_class"]
+      },
+      "then": {
+        "required": ["inverse_tool", "param_mapping"],
+        "properties": {
+          "inverse_tool": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[a-zA-Z0-9][a-zA-Z0-9._:/-]{0,127}$",
+            "not": { "pattern": "[\\r\\n]" }
+          },
+          "param_mapping": {
+            "type": "array",
+            "minItems": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "reversibility_class": { "enum": ["irreversible", "unknown"] }
+        },
+        "required": ["reversibility_class"]
+      },
+      "then": {
+        "properties": {
+          "requires_approval": { "const": true }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "risk_tier": { "enum": ["high", "critical"] }
+        },
+        "required": ["risk_tier"]
+      },
+      "then": {
+        "properties": {
+          "requires_approval": { "const": true }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+# Binaries and build outputs
+bin/
+dist/
+*.test
+*.out
+coverage.out
+tmp/
+*.tmp
+*.log
+
+# Local kubeconfigs and secrets
+.kube/
+*.kubeconfig
+.env
+.env.*
+!.env.example
+
+# Helm packaged charts
+deploy/helm/vtcp/charts/
+deploy/helm/vtcp/*.tgz
+
+# OS / Editor
+.DS_Store
+.idea/
+.vscode/

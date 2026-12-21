@@ -1,0 +1,299 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vtcp.io/schemas/ooc/v1alpha1/platform-contract.json",
+  "title": "VTCP OOC Platform Contract",
+  "description": "Kubernetes PlatformContract schema enforcing workload type, target SLO, gVisor/zero-static-secrets security, and FinOps budget caps.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["apiVersion", "kind", "metadata", "spec"],
+  "properties": {
+    "apiVersion": {
+      "type": "string",
+      "const": "vtcp.io/v1alpha1"
+    },
+    "kind": {
+      "type": "string",
+      "const": "PlatformContract"
+    },
+    "metadata": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["name", "namespace", "labels"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 253,
+          "pattern": "^[a-z0-9](?:[a-z0-9.-]{0,251}[a-z0-9])?$",
+          "not": { "pattern": "[\\r\\n]" }
+        },
+        "namespace": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 63,
+          "pattern": "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$",
+          "not": { "pattern": "[\\r\\n]" }
+        },
+        "labels": {
+          "type": "object",
+          "additionalProperties": { "type": "string" },
+          "required": [
+            "vtcp.io/contract",
+            "vtcp.io/workload-type",
+            "vtcp.io/cost-center"
+          ],
+          "properties": {
+            "vtcp.io/contract": { "type": "string", "minLength": 1 },
+            "vtcp.io/workload-type": {
+              "type": "string",
+              "enum": ["microservice", "stateful-db", "ai-inference", "sandbox"]
+            },
+            "vtcp.io/cost-center": { "type": "string", "minLength": 1 }
+          }
+        },
+        "annotations": {
+          "type": "object",
+          "additionalProperties": { "type": "string" }
+        }
+      }
+    },
+    "spec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["workload_type", "slo", "security", "budget"],
+      "properties": {
+        "workload_type": {
+          "type": "string",
+          "enum": ["microservice", "stateful-db", "ai-inference", "sandbox"]
+        },
+        "slo": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["availability"],
+          "anyOf": [
+            { "required": ["p99_ms"] },
+            { "required": ["ttft_ms"] }
+          ],
+          "properties": {
+            "availability": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 100
+            },
+            "p99_ms": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "ttft_ms": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          }
+        },
+        "security": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "runtime_class",
+            "zero_static_secrets",
+            "egress_allowlist"
+          ],
+          "properties": {
+            "runtime_class": {
+              "type": "string",
+              "enum": ["gvisor", "runc"]
+            },
+            "zero_static_secrets": {
+              "type": "boolean",
+              "const": true
+            },
+            "egress_allowlist": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 255,
+                "pattern": "^[a-zA-Z0-9._:/-]+$",
+                "not": {
+                  "anyOf": [
+                    { "pattern": "[\\r\\n]" },
+                    { "pattern": "/0+$" },
+                    { "pattern": "^(?:0+\\.){3}0+(?:/|$)" },
+                    { "pattern": "^(?:0*:){2,7}0*(?:/|$)" },
+                    { "pattern": "^(?:0*:){2,6}(?:0+\\.){3}0+(?:/|$)" },
+                    { "pattern": "^(?:0*:){1,5}[fF]{4}:(?:0+\\.){3}0+(?:/0*(?:[0-9]|[1-8][0-9]|9[0-6]))?$" },
+                    { "pattern": "^(?:0*:){1,5}[fF]{4}:(?:0*:){1,2}0*(?:/0*(?:[0-9]|[1-8][0-9]|9[0-6]))?$" }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "budget": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["monthly_cap_usd", "alert_threshold_pct"],
+          "properties": {
+            "monthly_cap_usd": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "alert_threshold_pct": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 100
+            }
+          }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "spec": {
+            "properties": { "workload_type": { "const": "ai-inference" } },
+            "required": ["workload_type"]
+          }
+        },
+        "required": ["spec"]
+      },
+      "then": {
+        "properties": {
+          "spec": {
+            "properties": {
+              "slo": { "required": ["ttft_ms"] }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "spec": {
+            "properties": { "workload_type": { "const": "microservice" } },
+            "required": ["workload_type"]
+          }
+        },
+        "required": ["spec"]
+      },
+      "then": {
+        "properties": {
+          "metadata": {
+            "properties": {
+              "labels": {
+                "properties": {
+                  "vtcp.io/workload-type": { "const": "microservice" }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "spec": {
+            "properties": { "workload_type": { "const": "stateful-db" } },
+            "required": ["workload_type"]
+          }
+        },
+        "required": ["spec"]
+      },
+      "then": {
+        "properties": {
+          "metadata": {
+            "properties": {
+              "labels": {
+                "properties": {
+                  "vtcp.io/workload-type": { "const": "stateful-db" }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "spec": {
+            "properties": { "workload_type": { "const": "ai-inference" } },
+            "required": ["workload_type"]
+          }
+        },
+        "required": ["spec"]
+      },
+      "then": {
+        "properties": {
+          "metadata": {
+            "properties": {
+              "labels": {
+                "properties": {
+                  "vtcp.io/workload-type": { "const": "ai-inference" }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "spec": {
+            "properties": { "workload_type": { "const": "sandbox" } },
+            "required": ["workload_type"]
+          }
+        },
+        "required": ["spec"]
+      },
+      "then": {
+        "properties": {
+          "metadata": {
+            "properties": {
+              "labels": {
+                "properties": {
+                  "vtcp.io/workload-type": { "const": "sandbox" }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "spec": {
+            "type": "object",
+            "properties": { "workload_type": { "const": "sandbox" } },
+            "required": ["workload_type"]
+          }
+        },
+        "required": ["spec"]
+      },
+      "then": {
+        "properties": {
+          "spec": {
+            "type": "object",
+            "required": ["security"],
+            "properties": {
+              "security": {
+                "type": "object",
+                "required": ["runtime_class"],
+                "properties": {
+                  "runtime_class": { "const": "gvisor" }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

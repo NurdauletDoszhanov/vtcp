@@ -1,0 +1,13 @@
+VTCP standalone commit-confirmed controller has been installed.
+
+Endpoints (port {{ trimPrefix ":" .Values.listen }}):
+  - MCP Streamable HTTP : /mcp   (auth={{ .Values.auth.mode }})
+  - Saga REST API       : /v1/*  (auth={{ .Values.auth.mode }})
+  - Prometheus metrics  : /metrics
+  - Health probe        : /healthz
+
+Connect Claude Code / Cursor via stdio proxy (keeps sagas alive even if the editor closes):
+  vtcp serve --stdio --controller-url http://{{ include "vtcp.fullname" . }}.{{ .Release.Namespace }}.svc:{{ trimPrefix ":" .Values.listen }}
+
+Run pre-flight checks:
+  vtcp doctor --namespace {{ index .Values.targetNamespaces 0 }} --state-namespace {{ .Release.Namespace }}

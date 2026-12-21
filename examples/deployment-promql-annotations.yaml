@@ -1,0 +1,30 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: payments-api
+  namespace: production
+  annotations:
+    # Override default Prometheus preset queries for this workload.
+    # Allowed placeholders: {{.Namespace}}, {{.Service}}, {{.Workload}}, {{.Pod}}, {{.Window}}
+    vtcp.io/promql-error-rate: >-
+      sum(rate(http_requests_total{namespace="{{.Namespace}}",service="{{.Service}}",status=~"5.."}[{{.Window}}]))
+      / sum(rate(http_requests_total{namespace="{{.Namespace}}",service="{{.Service}}"}[{{.Window}}]))
+    vtcp.io/promql-traffic: >-
+      sum(rate(http_requests_total{namespace="{{.Namespace}}",service="{{.Service}}"}[{{.Window}}]))
+    vtcp.io/promql-freshness: >-
+      max(timestamp(http_requests_total{namespace="{{.Namespace}}",service="{{.Service}}"}))
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: payments-api
+  template:
+    metadata:
+      labels:
+        app: payments-api
+    spec:
+      containers:
+        - name: api
+          image: ghcr.io/example/payments-api:1.4.2
+          ports:
+            - containerPort: 8080

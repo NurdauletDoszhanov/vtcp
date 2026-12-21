@@ -1,0 +1,57 @@
+name: Bug Report
+description: Report a bug in VTCP (controller, oracles, MCP server, CLI, or Helm chart).
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please do **not** report security vulnerabilities here — use [SECURITY.md](../../blob/main/SECURITY.md) instead.
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - pkg/commitconfirmed (Engine / Lease / Patch)
+        - pkg/oracles (K8sHealth / Prometheus)
+        - pkg/standalone (MCP stdio / HTTP / Auth)
+        - cmd/vtcp (CLI)
+        - deploy/helm/vtcp (Helm chart)
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: VTCP version, Kubernetes version, and Helm version (if applicable).
+      placeholder: "vtcp v0.1.0, k8s v1.35.0, helm v3.22.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Runtime & Auth Mode
+      options:
+        - In-cluster Helm (--http, k8s-tokenreview)
+        - In-cluster Helm (--http, bearer)
+        - In-cluster Helm (--http, spiffe)
+        - stdio proxy (--controller-url)
+        - Best-effort local stdio
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to Reproduce
+      placeholder: |
+        1. Run ...
+        2. Observe ...
+    validations:
+      required: true
+  - type: textarea
+    id: saga_status
+    attributes:
+      label: "`vtcp status <saga-id>` JSON / Logs"
+      description: Redact any tokens, internal hostnames, or sensitive annotations before pasting.
+      render: json
