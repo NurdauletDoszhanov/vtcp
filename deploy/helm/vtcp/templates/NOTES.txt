@@ -1,0 +1,17 @@
+VTCP standalone commit-confirmed controller has been installed.
+
+Endpoints (port {{ trimPrefix ":" .Values.listen }}):
+  - MCP Streamable HTTP : /mcp   (auth={{ .Values.auth.mode }}, audience={{ .Values.auth.audience }})
+  - Saga REST API       : /v1/*  (auth={{ .Values.auth.mode }}, confirmMode={{ .Values.confirmMode }})
+  - Prometheus metrics  : /metrics
+  - Health probe        : /healthz
+
+Grant AI agents least-privilege access to vtcp.io/sagas (with NO deployments
+or secrets RBAC) and mount a projected ServiceAccount token with
+audience={{ .Values.auth.audience }}. See examples/agent-rbac.yaml.
+
+Connect Claude Code / Cursor via stdio proxy (keeps sagas alive even if the editor closes):
+  vtcp serve --stdio --controller-url http://{{ include "vtcp.fullname" . }}.{{ .Release.Namespace }}.svc:{{ trimPrefix ":" .Values.listen }}
+
+Run pre-flight checks:
+  vtcp doctor --namespace {{ index .Values.targetNamespaces 0 }} --state-namespace {{ .Release.Namespace }}

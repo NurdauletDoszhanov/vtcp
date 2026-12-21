@@ -1,0 +1,98 @@
+{{- $full := include "vtcp.fullname" . -}}
+{{- $port := int (include "vtcp.port" .) -}}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $full }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "vtcp.labels" . | nindent 4 }}
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: vtcp
+      app.kubernetes.io/instance: {{ .Release.Name }}
+  template:
+    metadata:
+      labels:
+        {{- include "vtcp.labels" . | nindent 8 }}
+    spec:
+      serviceAccountName: {{ $full }}
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        fsGroup: 65532
+      containers:
+        - name: vtcp
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          env:
+            - name: POD_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+          args:
+            - serve
+            - --http
+            - --listen={{ .Values.listen }}
+            - --namespaces={{ join "," .Values.targetNamespaces }}
+            - --state-namespace={{ .Release.Namespace }}
+            - --autonomy={{ .Values.autonomy }}
+            - --confirm-mode={{ .Values.confirmMode }}
+            - --leader-election={{ .Values.leaderElection }}
+            - --auth={{ .Values.auth.mode }}
+            - --token-audience={{ .Values.auth.audience }}
+            - --ttl={{ .Values.ttl }}
+            - --cooldown={{ .Values.cooldown }}
+            - --scrape-interval={{ .Values.scrapeInterval }}
+            - --poll-interval={{ .Values.pollInterval }}
+            {{- if .Values.failClosedGitOps }}
+            - --fail-closed-gitops
+            {{- end }}
+            {{- if .Values.prometheus.url }}
+            - --prometheus-url={{ .Values.prometheus.url }}
+            - --prometheus-preset={{ .Values.prometheus.preset }}
+            {{- end }}
+            {{- if and (eq .Values.auth.mode "bearer") .Values.auth.bearerTokenSecretName }}
+            - --bearer-tokens-file=/etc/vtcp/auth/tokens
+            {{- end }}
+          ports:
+            - name: http
+              containerPort: {{ $port }}
+              protocol: TCP
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 15
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+          {{- if and (eq .Values.auth.mode "bearer") .Values.auth.bearerTokenSecretName }}
+          volumeMounts:
+            - name: auth-tokens
+              mountPath: /etc/vtcp/auth
+              readOnly: true
+          {{- end }}
+      {{- if and (eq .Values.auth.mode "bearer") .Values.auth.bearerTokenSecretName }}
+      volumes:
+        - name: auth-tokens
+          secret:
+            secretName: {{ .Values.auth.bearerTokenSecretName }}
+            defaultMode: 0400
+      {{- end }}

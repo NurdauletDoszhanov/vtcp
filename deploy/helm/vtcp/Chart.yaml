@@ -1,0 +1,6 @@
+apiVersion: v2
+name: vtcp
+description: Single-pod JunOS commit-confirmed controller and MCP server for Kubernetes AI agents (zero external DB required).
+type: application
+version: 0.1.0
+appVersion: "0.1.0"

@@ -1,0 +1,56 @@
+{{- if .Values.networkPolicy.enabled }}
+{{- $full := include "vtcp.fullname" . -}}
+{{- $port := int (include "vtcp.port" .) -}}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ $full }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "vtcp.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: vtcp
+      app.kubernetes.io/instance: {{ .Release.Name }}
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    - ports:
+        - protocol: TCP
+          port: {{ $port }}
+      {{- if or (gt (len .Values.networkPolicy.ingressPodSelector) 0) (gt (len .Values.networkPolicy.ingressNamespaceSelector) 0) }}
+      from:
+        - {{- if gt (len .Values.networkPolicy.ingressNamespaceSelector) 0 }}
+          namespaceSelector:
+            {{- toYaml .Values.networkPolicy.ingressNamespaceSelector | nindent 12 }}
+          {{- end }}
+          {{- if gt (len .Values.networkPolicy.ingressPodSelector) 0 }}
+          podSelector:
+            {{- toYaml .Values.networkPolicy.ingressPodSelector | nindent 12 }}
+          {{- end }}
+      {{- end }}
+  egress:
+    # DNS resolution
+    - ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+    # Kubernetes API server + optional Prometheus / webhook endpoints
+    - ports:
+        - protocol: TCP
+          port: 443
+        - protocol: TCP
+          port: 6443
+        - protocol: TCP
+          port: 9090
+      {{- if gt (len .Values.networkPolicy.egressCIDRs) 0 }}
+      to:
+        {{- range .Values.networkPolicy.egressCIDRs }}
+        - ipBlock:
+            cidr: {{ . }}
+        {{- end }}
+      {{- end }}
+{{- end }}

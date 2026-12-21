@@ -1,0 +1,63 @@
+# Least-privilege RBAC for an AI agent calling VTCP (k8s-tokenreview + SAR mode).
+#
+# The agent receives ONLY virtual permissions on vtcp.io/sagas (no access to
+# apps/deployments, secrets, or vtcp.io/approvals) and authenticates using a
+# projected ServiceAccount token scoped to audience "vtcp".
+# The Kubernetes API server rejects this token directly, preventing kubectl bypass.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: sre-agent
+  namespace: prod
+automountServiceAccountToken: false
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: vtcp-saga-caller
+  namespace: prod
+rules:
+  - apiGroups: ["vtcp.io"]
+    resources: ["sagas"]
+    verbs: ["get", "list", "create"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: sre-agent-vtcp-caller
+  namespace: prod
+subjects:
+  - kind: ServiceAccount
+    name: sre-agent
+    namespace: prod
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: vtcp-saga-caller
+---
+# Separate Role for human operators approving L2 mutations (NOT bound to the agent).
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: vtcp-approver
+  namespace: prod
+rules:
+  - apiGroups: ["vtcp.io"]
+    resources: ["approvals"]
+    verbs: ["get", "list", "create"]
+---
+# Projected token volume snippet to mount into the agent Pod:
+#
+# volumes:
+#   - name: vtcp-token
+#     projected:
+#       sources:
+#         - serviceAccountToken:
+#             audience: vtcp
+#             expirationSeconds: 3600
+#             path: token
+#
+# volumeMounts:
+#   - name: vtcp-token
+#     mountPath: /var/run/secrets/vtcp
+#     readOnly: true
