@@ -1,0 +1,32 @@
+name: Failure Scenario Proposal
+description: Propose a new failure mode for VTCP's Failure-Mode Proof Table and tests/chaos/.
+title: "[Scenario]: "
+labels: ["enhancement", "chaos"]
+body:
+  - type: textarea
+    id: scenario
+    attributes:
+      label: Failure Scenario
+      description: Describe the real-world Kubernetes or AI-agent failure condition.
+      placeholder: "Example: Deployment has a PodDisruptionBudget blocking eviction during rollback..."
+    validations:
+      required: true
+  - type: textarea
+    id: expected_phase
+    attributes:
+      label: Expected Behavior & Terminal Saga Phase
+      description: Which phase should the saga reach (verified, inconclusive, rolled_back, rollback_conflict, rollback_failed, outcome_unknown, or denied)?
+      placeholder: "Refuse before apply / transition to rollback_conflict..."
+    validations:
+      required: true
+  - type: textarea
+    id: rza_principle
+    attributes:
+      label: Power-System Relay Protection Trade-Off
+      description: Which principle does this stress (Selectivity, Sensitivity, Speed, or Reliability)?
+      placeholder: "Reliability — avoid ..."
+  - type: textarea
+    id: test_idea
+    attributes:
+      label: How to Reproduce in `tests/chaos/`
+      description: Outline fake-clientset or live kind test steps.

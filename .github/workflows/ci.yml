@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  go-and-helm:
+    name: Go Vet, Race Tests, Helm & Static Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+      - uses: azure/setup-helm@v4
+        with:
+          version: v3.17.3
+      - name: go vet
+        run: go vet ./...
+      - name: go test -race
+        run: go test -race ./...
+      - name: helm lint and template
+        run: |
+          helm lint deploy/helm/vtcp
+          helm template vtcp deploy/helm/vtcp -n vtcp-system -f examples/values-prometheus.yaml >/dev/null
+      - name: Build static vtcp binary
+        run: |
+          CGO_ENABLED=0 go build -trimpath -ldflags='-s -w' -o bin/vtcp ./cmd/vtcp
+          ./bin/vtcp version
+
+  docker-build:
+    name: Docker Build (FROM scratch)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build container image
+        run: docker build --file Dockerfile --tag vtcp:ci .
