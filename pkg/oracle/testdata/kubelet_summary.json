@@ -1,0 +1,197 @@
+{
+ "node": {
+  "nodeName": "vtcp-worker",
+  "cpu": {
+   "time": "2026-12-18T03:56:38Z",
+   "usageNanoCores": 46904891,
+   "usageCoreNanoSeconds": 191774713000,
+   "psi": {
+    "full": {
+     "total": 4099219,
+     "avg10": 0.87,
+     "avg60": 0.73,
+     "avg300": 0.21
+    },
+    "some": {
+     "total": 4505914,
+     "avg10": 0.95,
+     "avg60": 0.76,
+     "avg300": 0.21
+    }
+   }
+  },
+  "memory": {
+   "time": "2026-12-18T03:56:38Z",
+   "availableBytes": 31589470208,
+   "usageBytes": 2585636864,
+   "workingSetBytes": 1886932992,
+   "rssBytes": 654196736,
+   "pageFaults": 1254172,
+   "majorPageFaults": 7075,
+   "psi": {
+    "full": {
+     "total": 452753,
+     "avg10": 0,
+     "avg60": 0,
+     "avg300": 0
+    },
+    "some": {
+     "total": 455447,
+     "avg10": 0,
+     "avg60": 0,
+     "avg300": 0
+    }
+   }
+  },
+  "io": {
+   "time": "2026-12-18T03:56:38Z",
+   "psi": {
+    "full": {
+     "total": 3025310,
+     "avg10": 0,
+     "avg60": 0,
+     "avg300": 0
+    },
+    "some": {
+     "total": 3056518,
+     "avg10": 0,
+     "avg60": 0,
+     "avg300": 0
+    }
+   }
+  }
+ },
+ "pods": [
+  {
+   "podRef": {
+    "name": "clickhouse-0",
+    "namespace": "vtcp-telemetry",
+    "uid": "18630318-d63f-4b7a-ba78-708cc4b3b692"
+   },
+   "cpu": {
+    "time": "2026-12-18T03:56:39Z",
+    "usageNanoCores": 19540847,
+    "usageCoreNanoSeconds": 23803095000,
+    "psi": {
+     "full": {
+      "total": 1386913,
+      "avg10": 0.53,
+      "avg60": 0.39,
+      "avg300": 0.11
+     },
+     "some": {
+      "total": 1478346,
+      "avg10": 0.53,
+      "avg60": 0.39,
+      "avg300": 0.11
+     }
+    }
+   },
+   "memory": {
+    "time": "2026-12-18T03:56:39Z",
+    "availableBytes": 1498836992,
+    "usageBytes": 824950784,
+    "workingSetBytes": 648646656,
+    "rssBytes": 238239744,
+    "pageFaults": 309442,
+    "majorPageFaults": 201,
+    "psi": {
+     "full": {
+      "total": 8690,
+      "avg10": 0,
+      "avg60": 0,
+      "avg300": 0
+     },
+     "some": {
+      "total": 8698,
+      "avg10": 0,
+      "avg60": 0,
+      "avg300": 0
+     }
+    }
+   },
+   "io": {
+    "time": "2026-12-18T03:56:39Z",
+    "psi": {
+     "full": {
+      "total": 169761,
+      "avg10": 0,
+      "avg60": 0,
+      "avg300": 0
+     },
+     "some": {
+      "total": 170175,
+      "avg10": 0,
+      "avg60": 0,
+      "avg300": 0
+     }
+    }
+   }
+  },
+  {
+   "podRef": {
+    "name": "cilium-envoy-mjqzd",
+    "namespace": "kube-system",
+    "uid": "10ab264d-1cb0-41d9-afd5-0b4e49c8e784"
+   },
+   "cpu": {
+    "time": "2026-12-18T03:56:30Z",
+    "usageNanoCores": 2936196,
+    "usageCoreNanoSeconds": 11047181000,
+    "psi": {
+     "full": {
+      "total": 660819,
+      "avg10": 0.18,
+      "avg60": 0.13,
+      "avg300": 0.03
+     },
+     "some": {
+      "total": 671201,
+      "avg10": 0.18,
+      "avg60": 0.13,
+      "avg300": 0.03
+     }
+    }
+   },
+   "memory": {
+    "time": "2026-12-18T03:56:30Z",
+    "usageBytes": 61779968,
+    "workingSetBytes": 25866240,
+    "rssBytes": 19316736,
+    "pageFaults": 4190,
+    "majorPageFaults": 42,
+    "psi": {
+     "full": {
+      "total": 0,
+      "avg10": 0,
+      "avg60": 0,
+      "avg300": 0
+     },
+     "some": {
+      "total": 0,
+      "avg10": 0,
+      "avg60": 0,
+      "avg300": 0
+     }
+    }
+   },
+   "io": {
+    "time": "2026-12-18T03:56:30Z",
+    "psi": {
+     "full": {
+      "total": 67435,
+      "avg10": 0,
+      "avg60": 0,
+      "avg300": 0
+     },
+     "some": {
+      "total": 67443,
+      "avg10": 0,
+      "avg60": 0,
+      "avg300": 0
+     }
+    }
+   }
+  }
+ ]
+}
